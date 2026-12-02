@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:file_saver/file_saver.dart';
  
 import '../../features/seguimiento/models/historial_sintoma.dart';
 import '../../features/seguimiento/models/registro_ciclo.dart';
@@ -399,14 +400,20 @@ class ResumenMedicoPdf {
     return doc.save();
   }
  
-  /// Descarga: abre la hoja de compartir y guardar del sistema (sin impresoras).
+  /// Descarga: abre el cuadro "Guardar como" del sistema para elegir carpeta
+  /// (Descargas, Documentos, etc.) y guarda ahí el PDF.
   static Future<void> vistaPrevia(Uint8List bytes, String nombreArchivo) async {
-    // Antes abría el diálogo de impresión de Android ("Select a printer"),
-    // que confundía y no descargaba solo. Ahora abre directo la hoja de
-    // compartir/guardar, donde se puede elegir "Guardar en archivos", Drive, etc.
-    await Printing.sharePdf(bytes: bytes, filename: nombreArchivo);
+    final nombre = nombreArchivo.toLowerCase().endsWith('.pdf')
+        ? nombreArchivo.substring(0, nombreArchivo.length - 4)
+        : nombreArchivo;
+    await FileSaver.instance.saveAs(
+      name: nombre,
+      bytes: bytes,
+      fileExtension: 'pdf',
+      mimeType: MimeType.pdf,
+    );
   }
- 
+
   /// Comparte el PDF (hoja de compartir en el celular; descarga en web).
   static Future<void> compartir(Uint8List bytes, String nombreArchivo) async {
     await Printing.sharePdf(bytes: bytes, filename: nombreArchivo);
