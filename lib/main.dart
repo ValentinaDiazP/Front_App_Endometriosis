@@ -147,7 +147,9 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(
-            builder: (context) => DiagnosisScreen(
+            // Se omite la pantalla de selección de diagnóstico: la app es
+            // solo para endometriosis, así que va directo al cuestionario.
+            builder: (context) => QuestionnaireScreen(
               informacionPersonal: informacionPersonal,
               token: loginExitoso.token,
             ),

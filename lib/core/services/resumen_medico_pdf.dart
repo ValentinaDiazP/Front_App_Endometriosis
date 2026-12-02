@@ -399,13 +399,12 @@ class ResumenMedicoPdf {
     return doc.save();
   }
  
-  /// Muestra la vista previa / diálogo de impresión (en web permite guardar
-  /// como PDF).
+  /// Descarga: abre la hoja de compartir y guardar del sistema (sin impresoras).
   static Future<void> vistaPrevia(Uint8List bytes, String nombreArchivo) async {
-    await Printing.layoutPdf(
-      onLayout: (PdfPageFormat formato) async => bytes,
-      name: nombreArchivo,
-    );
+    // Antes abría el diálogo de impresión de Android ("Select a printer"),
+    // que confundía y no descargaba solo. Ahora abre directo la hoja de
+    // compartir/guardar, donde se puede elegir "Guardar en archivos", Drive, etc.
+    await Printing.sharePdf(bytes: bytes, filename: nombreArchivo);
   }
  
   /// Comparte el PDF (hoja de compartir en el celular; descarga en web).
@@ -417,10 +416,20 @@ class ResumenMedicoPdf {
  
   static Future<pw.ThemeData> _tema() async {
     try {
-      final base = await PdfGoogleFonts.robotoRegular();
-      final bold = await PdfGoogleFonts.robotoBold();
-      final italic = await PdfGoogleFonts.robotoItalic();
-      return pw.ThemeData.withFont(base: base, bold: bold, italic: italic);
+      // Las fuentes se descargan de internet. Si la conexión es lenta o está
+      // bloqueada, antes la descarga se quedaba esperando y el PDF nunca
+      // salía. Ahora se espera máximo 6 s y, si no llegan, se usa la
+      // tipografía estándar.
+      final fuentes = await Future.wait([
+        PdfGoogleFonts.robotoRegular(),
+        PdfGoogleFonts.robotoBold(),
+        PdfGoogleFonts.robotoItalic(),
+      ]).timeout(const Duration(seconds: 6));
+      return pw.ThemeData.withFont(
+        base: fuentes[0],
+        bold: fuentes[1],
+        italic: fuentes[2],
+      );
     } catch (_) {
       // Sin internet: tipografía estándar del PDF.
       return pw.ThemeData.withFont(
