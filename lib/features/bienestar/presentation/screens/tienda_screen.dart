@@ -426,15 +426,18 @@ class _TiendaScreenState extends State<TiendaScreen> {
                                   ClipRRect(
                                     borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
                                     child: Image.network(
-                                      producto.imagenUrl,
+                                      producto.imagenFinal,
                                       height: 110,
                                       width: double.infinity,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (context, error, stackTrace) => Container(
-                                        height: 110,
-                                        color: Colors.pink.shade50,
-                                        child: const Icon(Icons.image_not_supported, color: Colors.pink),
-                                      ),
+                                      errorBuilder: (context, error, stackTrace) {
+                                        debugPrint('Error cargando imagen: ${producto.imagenFinal}. Error: $error');
+                                        return Container(
+                                          height: 110,
+                                          color: Colors.pink.shade50,
+                                          child: const Icon(Icons.image_not_supported, color: Colors.pink),
+                                        );
+                                      },
                                     ),
                                   ),
                                   Padding(

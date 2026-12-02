@@ -344,78 +344,81 @@ class _RecuperarPasswordModalState extends State<_RecuperarPasswordModal> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 24, 20, bottomInset + 24),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  _paso == 1 ? 'Paso 1: Enviar Código' : 'Paso 2: Nueva Contraseña',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary),
+    return Material(
+      color: Colors.transparent,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 24, 20, bottomInset + 24),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    _paso == 1 ? 'Paso 1: Enviar Código' : 'Paso 2: Nueva Contraseña',
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primary),
+                  ),
+                  IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (_error != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: AppColors.danger.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
+                  child: Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
                 ),
-                IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+                const SizedBox(height: 12),
               ],
-            ),
-            const SizedBox(height: 16),
-            if (_error != null) ...[
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: AppColors.danger.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-                child: Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (_paso == 1) ...[
-              const Text('Ingresa tu celular o usuario para recibir el código de verificación.', style: TextStyle(fontSize: 14, color: Colors.grey)),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _inputController,
-                enabled: !_isLoading,
-                decoration: const InputDecoration(labelText: 'Celular o Usuario', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _isLoading ? null : _generarCodigo,
-                child: const Text('Enviar código'),
-              ),
-            ] else ...[
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: AppColors.secondary.withOpacity(0.15), borderRadius: BorderRadius.circular(8)),
-                child: Column(
-                  children: [
-                    const Text('Código temporal de 6 dígitos:', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green)),
-                    const SizedBox(height: 4),
-                    Text(_codigoGenerado ?? '', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 4)),
-                  ],
+              if (_paso == 1) ...[
+                const Text('Ingresa tu celular o usuario para recibir el código de verificación.', style: TextStyle(fontSize: 14, color: Colors.grey)),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _inputController,
+                  enabled: !_isLoading,
+                  decoration: const InputDecoration(labelText: 'Celular o Usuario', border: OutlineInputBorder()),
                 ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _codigoController,
-                enabled: !_isLoading,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Código de 6 dígitos', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _passwordController,
-                obscureText: true,
-                enabled: !_isLoading,
-                decoration: const InputDecoration(labelText: 'Nueva contraseña (mínimo 6 caracteres)', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _isLoading ? null : _guardarNuevaPassword,
-                child: _isLoading ? const CircularProgressIndicator(color: Colors.white) : const Text('Guardar contraseña'),
-              ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: _isLoading ? null : _generarCodigo,
+                  child: const Text('Enviar código'),
+                ),
+              ] else ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: AppColors.secondary.withOpacity(0.15), borderRadius: BorderRadius.circular(8)),
+                  child: Column(
+                    children: [
+                      const Text('Código temporal de 6 dígitos:', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green)),
+                      const SizedBox(height: 4),
+                      Text(_codigoGenerado ?? '', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 4)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _codigoController,
+                  enabled: !_isLoading,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Código de 6 dígitos', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _passwordController,
+                  obscureText: true,
+                  enabled: !_isLoading,
+                  decoration: const InputDecoration(labelText: 'Nueva contraseña (mínimo 6 caracteres)', border: OutlineInputBorder()),
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: _isLoading ? null : _guardarNuevaPassword,
+                  child: _isLoading ? const CircularProgressIndicator(color: Colors.white) : const Text('Guardar contraseña'),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
